@@ -1,0 +1,35 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: # Cho phép bấm nút chạy thủ công bất cứ lúc nào
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cấp quyền chạy Gradle
+        run: chmod +x ./gradlew
+        # Nếu thư mục android nằm bên trong thư mục con, đổi thành:
+        # working-directory: ./android
+
+      - name: Đóng gói file Debug APK
+        run: ./gradlew assembleDebug
+        # Nếu dùng working-directory ở trên thì thêm dòng đó vào đây nữa
+
+      - name: Xuất file APK để tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: NguyenMS-debug-apk
+          path: "**/build/outputs/apk/debug/*.apk"
